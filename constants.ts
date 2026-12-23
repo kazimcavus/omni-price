@@ -18,7 +18,7 @@ export const DEFAULT_SETTINGS: CostSetting[] = [
   { key: 'pazaramaShip', label: 'Pazarama Kargo', value: 134.33, suffix: 'TL', isPercentage: false, kdvMode: 'HARIC', kdvRate: 20 },
 
   // Ambalaj
-  { key: 'box', label: 'Kutu', value: 16, suffix: 'TL', isPercentage: false, kdvMode: 'HARIC', kdvRate: 20 },
+  { key: 'box', label: 'Kutu', value: 19, suffix: 'TL', isPercentage: false, kdvMode: 'HARIC', kdvRate: 20 },
   { key: 'card', label: 'Teşekkür Kartı', value: 1.2, suffix: 'TL', isPercentage: false, kdvMode: 'HARIC', kdvRate: 20 },
   { key: 'bag', label: 'Kutu Poşeti', value: 3.85, suffix: 'TL', isPercentage: false, kdvMode: 'HARIC', kdvRate: 20 },
   { key: 'tape', label: 'İade Emniyet Şeridi', value: 16, suffix: 'TL', isPercentage: false, kdvMode: 'HARIC', kdvRate: 20 },
