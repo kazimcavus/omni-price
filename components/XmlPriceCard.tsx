@@ -16,7 +16,7 @@ export const XmlPriceCard: React.FC<XmlPriceCardProps> = ({ price, onCopy }) => 
       <div className="p-4 md:p-6 flex justify-between items-center">
         <div>
           <h3 className="text-lg font-semibold text-slate-900">XML Fiyatı</h3>
-          <span className="text-xs text-slate-500 block mb-1">Maliyet + KDV + firma genel gideri</span>
+          <span className="text-xs text-slate-500 block mb-1">Maliyet × KDV × firma genel gideri</span>
           <span className="text-xl font-bold text-brand-600">{formatTry(price)}</span>
         </div>
         <button
