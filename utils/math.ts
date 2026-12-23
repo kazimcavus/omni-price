@@ -476,3 +476,23 @@ export function calculateDerivedPricesFromTrendyol(
 
   return { modanisa, tyAvrupa, tyAvrupaPsf };
 }
+
+// --- XML fiyatı ---
+
+/**
+ * Maliyet (KDV hariç) × KDV × firma genel gideri, 5'in katına yukarı yuvarlanır.
+ * Genel gider, "Firma Genel Gider Dahil" seçeneğinden bağımsız olarak hep eklenir.
+ */
+export function calculateXmlPrice(
+  costExKdv: number,
+  kdvRate: number,
+  settings: CostSetting[]
+): number | null {
+  if (!isFinite(costExKdv) || costExKdv <= 0) return null;
+
+  const fgRate = settings.find(s => s.key === 'fgRate')?.value ?? 0;
+  const raw = costExKdv * (1 + kdvRate / 100) * (1 + fgRate / 100);
+  // Kuruşun altındaki kayan nokta artığı (1430.0000000000002) fiyatı bir üst 5'e atlatmasın
+  const cleaned = Math.round(raw * 10000) / 10000;
+  return Math.ceil(cleaned / 5) * 5;
+}

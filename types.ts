@@ -141,6 +141,7 @@ export interface SavedPriceItem {
     tyAvrupa: number;
     tyAvrupaPsf: number;
   };
+  xmlPrice?: number; // Eski kayıtlarda yok
 }
 
 // Trendyol Komisyon Tarifeleri (4 teklif: aralık + komisyon)

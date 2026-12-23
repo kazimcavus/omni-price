@@ -139,13 +139,14 @@ export const SavedItems: React.FC<SavedItemsProps> = ({ items, onDelete, onExpor
               <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Modanisa (TL)</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">TY Avrupa (EUR)</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">TY Avrupa Ü.Ç. (EUR)</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">XML Fiyatı (TL)</th>
               <th className="px-4 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">İşlem</th>
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-slate-200">
             {filteredItems.length === 0 ? (
               <tr>
-                <td colSpan={CHANNELS.length * (items.some(item => item.discountRate > 0) ? 2 : 1) + 6} className="px-4 py-8 text-center text-sm text-slate-500">
+                <td colSpan={CHANNELS.length * (items.some(item => item.discountRate > 0) ? 2 : 1) + 7} className="px-4 py-8 text-center text-sm text-slate-500">
                   Arama sonucu bulunamadı.
                 </td>
               </tr>
@@ -185,6 +186,7 @@ export const SavedItems: React.FC<SavedItemsProps> = ({ items, onDelete, onExpor
                   <td className="px-4 py-3 whitespace-nowrap text-sm text-slate-900">{item.derivedPrices ? formatCurrency(item.derivedPrices.modanisa) : '-'}</td>
                   <td className="px-4 py-3 whitespace-nowrap text-sm text-slate-900">{item.derivedPrices ? formatEur(item.derivedPrices.tyAvrupa) : '-'}</td>
                   <td className="px-4 py-3 whitespace-nowrap text-sm text-slate-500">{item.derivedPrices ? formatEur(item.derivedPrices.tyAvrupaPsf) : '-'}</td>
+                  <td className="px-4 py-3 whitespace-nowrap text-sm text-slate-900">{item.xmlPrice != null ? formatCurrency(item.xmlPrice) : '-'}</td>
                   <td className="px-4 py-3 whitespace-nowrap text-right text-sm font-medium">
                     <button
                       onClick={() => onDelete(item.id)}

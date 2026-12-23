@@ -1,6 +1,6 @@
 import { downloadExcel } from './excel';
 import { SavedPriceItem, CHANNELS, BulkResultItem, KomisyonTeklifResultItem, CalculationInputs, CostSetting, ProfitScenarioResultItem, ProfitType } from '../types';
-import { calculateDerivedPricesFromTrendyol } from './math';
+import { calculateDerivedPricesFromTrendyol, calculateXmlPrice } from './math';
 
 export const exportToExcel = async (items: SavedPriceItem[]) => {
   if (items.length === 0) return;
@@ -17,7 +17,7 @@ export const exportToExcel = async (items: SavedPriceItem[]) => {
     CHANNELS.forEach(ch => headers.push(ch.label));
   }
 
-  headers.push('Modanisa (TL)', 'TY Avrupa (EUR)', 'TY Avrupa Üstü Çizili (EUR)');
+  headers.push('Modanisa (TL)', 'TY Avrupa (EUR)', 'TY Avrupa Üstü Çizili (EUR)', 'XML Fiyatı (TL)');
 
   const rows: (string | number)[][] = [headers];
 
@@ -54,6 +54,7 @@ export const exportToExcel = async (items: SavedPriceItem[]) => {
     row.push(item.derivedPrices ? round2(item.derivedPrices.modanisa) : '');
     row.push(item.derivedPrices ? round2(item.derivedPrices.tyAvrupa) : '');
     row.push(item.derivedPrices ? round2(item.derivedPrices.tyAvrupaPsf) : '');
+    row.push(item.xmlPrice ?? '');
 
     rows.push(row);
   });
@@ -86,7 +87,7 @@ export const exportBulkToExcel = async (
     headers.push(`${ch.label} Satış Fiyatı`);
   });
 
-  headers.push('Modanisa (TL)', 'TY Avrupa (EUR)', 'TY Avrupa Üstü Çizili (EUR)');
+  headers.push('Modanisa (TL)', 'TY Avrupa (EUR)', 'TY Avrupa Üstü Çizili (EUR)', 'XML Fiyatı (TL)');
 
   const rows: (string | number)[][] = [headers];
 
@@ -119,6 +120,7 @@ export const exportBulkToExcel = async (
     row.push(derived ? round2(derived.modanisa) : '');
     row.push(derived ? round2(derived.tyAvrupa) : '');
     row.push(derived ? round2(derived.tyAvrupaPsf) : '');
+    row.push(calculateXmlPrice(item.cost, item.kdvRate, settings) ?? '');
 
     rows.push(row);
   });

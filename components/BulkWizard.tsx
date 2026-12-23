@@ -12,7 +12,7 @@ import {
   ChannelKey,
   ProfitType,
 } from '../types';
-import { calculateAllChannels, calculateDerivedPricesFromTrendyol } from '../utils/math';
+import { calculateAllChannels, calculateDerivedPricesFromTrendyol, calculateXmlPrice } from '../utils/math';
 import { exportBulkToExcel } from '../utils/export';
 import { STORAGE_KEY_BULK_STATE } from '../constants';
 
@@ -491,6 +491,7 @@ export const BulkWizard: React.FC<BulkWizardProps> = ({
                     <th className="px-3 py-2 text-right whitespace-nowrap">Modanisa (TL)</th>
                     <th className="px-3 py-2 text-right whitespace-nowrap">TY Avrupa (EUR)</th>
                     <th className="px-3 py-2 text-right whitespace-nowrap">TY Avrupa Ü.Ç. (EUR)</th>
+                    <th className="px-3 py-2 text-right whitespace-nowrap">XML Fiyatı (TL)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -522,11 +523,13 @@ export const BulkWizard: React.FC<BulkWizardProps> = ({
                         const tyRes = item.results.find(r => r.channelKey === 'TY' && !r.error);
                         const rowInputs: CalculationInputs = { ...baseInputs, productCostExKdv: item.cost, productKdvRate: item.kdvRate, returnRate: item.returnRate, includeOverhead: item.includeOverhead ?? baseInputs.includeOverhead };
                         const derived = tyRes ? calculateDerivedPricesFromTrendyol(tyRes.salePrice, settings, rowInputs) : null;
+                        const xmlPrice = calculateXmlPrice(item.cost, item.kdvRate, settings);
                         return (
                           <>
                             <td className="px-3 py-2 text-right font-semibold text-slate-800">{derived ? derived.modanisa.toFixed(2).replace('.', ',') : '-'}</td>
                             <td className="px-3 py-2 text-right text-slate-700">{derived ? derived.tyAvrupa.toFixed(2).replace('.', ',') : '-'}</td>
                             <td className="px-3 py-2 text-right text-slate-500">{derived ? derived.tyAvrupaPsf.toFixed(2).replace('.', ',') : '-'}</td>
+                            <td className="px-3 py-2 text-right font-semibold text-slate-800">{xmlPrice != null ? xmlPrice.toFixed(2).replace('.', ',') : '-'}</td>
                           </>
                         );
                       })()}

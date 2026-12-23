@@ -3,13 +3,14 @@ import { Settings } from './components/Settings';
 import { Calculator } from './components/Calculator';
 import { ResultCard } from './components/ResultCard';
 import { DerivedPricesCard } from './components/DerivedPricesCard';
+import { XmlPriceCard } from './components/XmlPriceCard';
 import { Sidebar } from './components/Sidebar';
 import { SavedItems } from './components/SavedItems';
 import { Modal } from './components/Modal';
 import { DuplicateModelModal } from './components/DuplicateModelModal';
 import { CostSetting, CalculationInputs, ChannelKey, CHANNELS, SavedPriceItem, BulkResultItem } from './types';
 import { DEFAULT_SETTINGS, STORAGE_KEY_SETTINGS, STORAGE_KEY_INPUTS, STORAGE_KEY_CHANNELS, STORAGE_KEY_SAVED_ITEMS } from './constants';
-import { calculateAllChannels, calculateDerivedPricesFromTrendyol } from './utils/math';
+import { calculateAllChannels, calculateDerivedPricesFromTrendyol, calculateXmlPrice } from './utils/math';
 import { exportToExcel } from './utils/export';
 import { BulkWizard } from './components/BulkWizard';
 import { ProfitScenarioWizard } from './components/ProfitScenarioWizard';
@@ -159,6 +160,7 @@ const App: React.FC = () => {
   const handleSaveModel = (modelCode: string) => {
     const tyResult = results.find(r => r.channelKey === 'TY' && !r.error);
     const derived = tyResult ? calculateDerivedPricesFromTrendyol(tyResult.salePrice, settings, inputs) : null;
+    const xmlPrice = calculateXmlPrice(inputs.productCostExKdv, inputs.productKdvRate, settings);
     const newItem: SavedPriceItem = {
       id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
       modelCode,
@@ -166,6 +168,7 @@ const App: React.FC = () => {
       discountRate: inputs.discountRate,
       results: results.filter(r => !r.error),
       ...(derived && { derivedPrices: derived }),
+      ...(xmlPrice != null && { xmlPrice }),
     };
 
     // Check for duplicate model code (case-insensitive)
@@ -225,6 +228,7 @@ const App: React.FC = () => {
         includeOverhead: item.includeOverhead ?? baseInputsArg.includeOverhead,
       };
       const derived = tyRes ? calculateDerivedPricesFromTrendyol(tyRes.salePrice, settingsArg, rowInputs) : null;
+      const xmlPrice = calculateXmlPrice(item.cost, item.kdvRate, settingsArg);
       return {
         id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
         modelCode: item.modelCode,
@@ -232,6 +236,7 @@ const App: React.FC = () => {
         discountRate: item.discountRate,
         results: item.results.filter(r => !r.error),
         ...(derived && { derivedPrices: derived }),
+        ...(xmlPrice != null && { xmlPrice }),
       };
     });
   };
@@ -472,6 +477,11 @@ const App: React.FC = () => {
                 const tyResult = results.find(r => r.channelKey === 'TY' && !r.error);
                 const derived = tyResult ? calculateDerivedPricesFromTrendyol(tyResult.salePrice, settings, inputs) : null;
                 return derived ? <DerivedPricesCard derived={derived} onCopy={handleCopyToast} /> : null;
+              })()}
+
+              {(() => {
+                const xmlPrice = calculateXmlPrice(inputs.productCostExKdv, inputs.productKdvRate, settings);
+                return xmlPrice != null ? <XmlPriceCard price={xmlPrice} onCopy={handleCopyToast} /> : null;
               })()}
 
               <SavedItems 
